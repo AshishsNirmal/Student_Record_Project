@@ -13,15 +13,21 @@ static sll *find_node(sll *ptr, int roll)
 
 static int is_match(sll *temp, char choice, char name[], float per)
 {
-    float diff;
-
     if (choice == 'n' || choice == 'N')
-        return strcmp(temp->name, name) == 0;
-
-    diff = temp->percentage - per;
-    return diff > -0.005 && diff < 0.005;
+    {
+        if (strcmp(temp->name, name) == 0)
+            return 1;
+        else
+            return 0;
+    }
+    else
+    {
+        if (temp->percentage == per)
+            return 1;
+        else
+            return 0;
+    }
 }
-
 void modify_roll(sll *node)
 {
     char name[50];
