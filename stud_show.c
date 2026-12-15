@@ -9,7 +9,7 @@ void print_heading(void)
 
 void print_node(sll *temp)
 {
-    printf("%-10d %-35s %.2f\n", temp->rollno, temp->name, temp->percentage);
+    printf("%d  %s  %.2f\n", temp->rollno, temp->name, temp->percentage);
 }
 
 void stud_show(sll *ptr)
