@@ -1,10 +1,8 @@
 Student Record Management System
 
-How to compile (keep all files in one folder):
+   compile: make
 
-    make
-
-If make is not available, use:
+or
 
     gcc stud_*.c -o student
 
@@ -12,7 +10,7 @@ How to run:
 
     ./student
 
-To remove the build files:
+To remove the .o files:
 
     make clean
 
@@ -29,8 +27,3 @@ Files:
     stud_sort.c  sort by name or percentage
     stud_rev.c   reverse the list
 
-Notes:
-
-    student.dat is created when you save, and loaded when the program starts.
-    Name should be a single word (no spaces), for example Rahul.
-    Name search and name sorting are case sensitive.
