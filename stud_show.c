@@ -3,7 +3,7 @@
 void print_heading(void)
 {
     printf("------------------------------------------------------------\n");
-    printf("%-10s %-35s %s\n", "Roll No.", "Name", "Percentage");
+    printf("%s  %s  %s\n", "Roll No.", "Name", "Percentage");
     printf("------------------------------------------------------------\n");
 }
 
