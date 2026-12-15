@@ -5,36 +5,41 @@
 #include <stdlib.h>
 #include <string.h>
 
-struct student
+typedef struct student
 {
     int rollno;
     char name[50];
     float percentage;
     struct student *next;
-};
-
-extern struct student *head;
+} sll;
 
 void clear_buffer(void);
-char read_choice(void);
-int read_int(void);
-float read_percentage(void);
-void read_name(char name[]);
 
-struct student *find_roll(int roll);
-void insert_end(struct student *newnode);
+void stud_add(sll **);
+int find_roll(sll *);
+int countnode(sll *);
 
-void add_record(void);
-void delete_record(void);
-void delete_all(void);
-void free_list(void);
-void show_list(void);
+void stud_del(sll **);
+void delete_roll(sll **);
+void delete_name(sll **);
+void stud_deleteall(sll **);
+void free_all(sll **);
+
+void stud_show(sll *);
 void print_heading(void);
-void print_student(struct student *temp);
-void modify_record(void);
-int save_records(void);
-void load_records(void);
-void sort_list(void);
-void reverse_list(void);
+void print_node(sll *);
+
+void stud_mod(sll *);
+void modify_roll(sll *);
+
+int stud_save(sll *);
+void read_file(sll **);
+void stud_exit(sll **);
+
+void stud_sort(sll **);
+void sort_name(sll **);
+void sort_percentage(sll **);
+
+void stud_reverse(sll **);
 
 #endif

@@ -1,76 +1,92 @@
 #include "student.h"
 
-struct student *find_roll(int roll)
+int countnode(sll *ptr)
 {
-    struct student *temp = head;
+    int c = 0;
 
-    while (temp != NULL)
+    while (ptr)
     {
-        if (temp->rollno == roll)
-            return temp;
-        temp = temp->next;
+        c++;
+        ptr = ptr->next;
     }
-    return NULL;
+    return c;
 }
 
-void insert_end(struct student *newnode)
+int find_roll(sll *ptr)
 {
-    struct student *temp;
+    int c, rn, found;
+    sll *temp;
 
-    newnode->next = NULL;
+    c = countnode(ptr);
 
-    if (head == NULL)
+    for (rn = 1; rn <= c + 1; rn++)
     {
-        head = newnode;
-        return;
+        found = 0;
+        temp = ptr;
+
+        while (temp)
+        {
+            if (temp->rollno == rn)
+            {
+                found = 1;
+                break;
+            }
+            temp = temp->next;
+        }
+
+        if (found == 0)
+            return rn;
     }
 
-    temp = head;
-    while (temp->next != NULL)
-        temp = temp->next;
-
-    temp->next = newnode;
+    return c + 1;
 }
 
-static void insert_by_roll(struct student *newnode)
+void stud_add(sll **ptr)
 {
-    struct student *temp;
+    sll *newnode;
+    sll *temp;
+    sll *prev = NULL;
+    int rn;
 
-    if (head == NULL || newnode->rollno < head->rollno)
-    {
-        newnode->next = head;
-        head = newnode;
-        return;
-    }
-
-    temp = head;
-    while (temp->next != NULL && temp->next->rollno < newnode->rollno)
-        temp = temp->next;
-
-    newnode->next = temp->next;
-    temp->next = newnode;
-}
-
-void add_record(void)
-{
-    struct student *newnode;
-    int roll = 1;
-
-    newnode = (struct student *)malloc(sizeof(struct student));
+    newnode = (sll *)malloc(sizeof(sll));
     if (newnode == NULL)
     {
-        printf("Memory not allocated\n");
+        printf("Memory allocation failed\n");
         return;
     }
 
-    while (find_roll(roll) != NULL)
-        roll++;
+    printf("Enter name and percentage: ");
+    if (scanf(" %49s %f", newnode->name, &newnode->percentage) != 2)
+    {
+        printf("Invalid input\n");
+        clear_buffer();
+        free(newnode);
+        return;
+    }
+    clear_buffer();
 
-    newnode->rollno = roll;
-    read_name(newnode->name);
-    newnode->percentage = read_percentage();
+    if (newnode->percentage < 0 || newnode->percentage > 100)
+    {
+        printf("Percentage must be between 0 and 100\n");
+        free(newnode);
+        return;
+    }
 
-    insert_by_roll(newnode);
+    rn = find_roll(*ptr);
+    newnode->rollno = rn;
 
-    printf("Record added with roll number %d\n", roll);
+    temp = *ptr;
+    while (temp && temp->rollno < rn)
+    {
+        prev = temp;
+        temp = temp->next;
+    }
+
+    newnode->next = temp;
+    if (prev == NULL)
+        *ptr = newnode;
+    else
+        prev->next = newnode;
+
+    printf("Record added with roll number %d\n", rn);
 }

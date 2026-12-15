@@ -1,14 +1,68 @@
 #include "student.h"
 
-void sort_list(void)
+void sort_name(sll **ptr)
 {
-    struct student *i;
-    struct student *j;
-    struct student t;
-    char choice;
-    int swap;
+    sll *sorted = NULL;
+    sll *node;
+    sll *temp;
 
-    if (head == NULL)
+    while (*ptr)
+    {
+        node = *ptr;
+        *ptr = node->next;
+
+        if (sorted == NULL || strcmp(node->name, sorted->name) < 0)
+        {
+            node->next = sorted;
+            sorted = node;
+        }
+        else
+        {
+            temp = sorted;
+            while (temp->next && strcmp(node->name, temp->next->name) >= 0)
+                temp = temp->next;
+
+            node->next = temp->next;
+            temp->next = node;
+        }
+    }
+    *ptr = sorted;
+}
+
+void sort_percentage(sll **ptr)
+{
+    sll *sorted = NULL;
+    sll *node;
+    sll *temp;
+
+    while (*ptr)
+    {
+        node = *ptr;
+        *ptr = node->next;
+
+        if (sorted == NULL || node->percentage > sorted->percentage)
+        {
+            node->next = sorted;
+            sorted = node;
+        }
+        else
+        {
+            temp = sorted;
+            while (temp->next && node->percentage <= temp->next->percentage)
+                temp = temp->next;
+
+            node->next = temp->next;
+            temp->next = node;
+        }
+    }
+    *ptr = sorted;
+}
+
+void stud_sort(sll **ptr)
+{
+    char choice;
+
+    if (*ptr == NULL)
     {
         printf("No student records available\n");
         return;
@@ -17,48 +71,19 @@ void sort_list(void)
     printf("\nN/n : Sort with name\n");
     printf("P/p : Sort with percentage\n");
     printf("Enter your choice: ");
-    choice = read_choice();
+    scanf(" %c", &choice);
+    clear_buffer();
 
-    if (choice != 'n' && choice != 'N' && choice != 'p' && choice != 'P')
+    if (choice == 'n' || choice == 'N')
+        sort_name(ptr);
+    else if (choice == 'p' || choice == 'P')
+        sort_percentage(ptr);
+    else
     {
         printf("Invalid choice\n");
         return;
     }
 
-    for (i = head; i != NULL; i = i->next)
-    {
-        for (j = i->next; j != NULL; j = j->next)
-        {
-            swap = 0;
-
-            if (choice == 'n' || choice == 'N')
-            {
-                if (strcmp(i->name, j->name) > 0)
-                    swap = 1;
-            }
-            else
-            {
-                if (i->percentage < j->percentage)
-                    swap = 1;
-            }
-
-            if (swap == 1)
-            {
-                t.rollno = i->rollno;
-                t.percentage = i->percentage;
-                strcpy(t.name, i->name);
-
-                i->rollno = j->rollno;
-                i->percentage = j->percentage;
-                strcpy(i->name, j->name);
-
-                j->rollno = t.rollno;
-                j->percentage = t.percentage;
-                strcpy(j->name, t.name);
-            }
-        }
-    }
-
     printf("List sorted\n");
-    show_list();
+    stud_show(*ptr);
 }

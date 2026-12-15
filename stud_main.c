@@ -1,73 +1,20 @@
 #include "student.h"
 
-struct student *head = NULL;
-
 void clear_buffer(void)
 {
-    int ch;
+    int c;
 
-    ch = getchar();
-    while (ch != '\n' && ch != EOF)
-        ch = getchar();
-
-    if (ch == EOF)
-    {
-        free_list();
-        exit(0);
-    }
-}
-
-char read_choice(void)
-{
-    char ch = ' ';
-
-    scanf(" %c", &ch);
-    clear_buffer();
-    return ch;
-}
-
-int read_int(void)
-{
-    int num;
-
-    if (scanf("%d", &num) != 1)
-        num = -1;
-    clear_buffer();
-    return num;
-}
-
-float read_percentage(void)
-{
-    float per;
-
-    while (1)
-    {
-        printf("Enter percentage: ");
-        if (scanf("%f", &per) != 1)
-            per = -1;
-        clear_buffer();
-
-        if (per >= 0 && per <= 100)
-            return per;
-
-        printf("Percentage must be between 0 and 100\n");
-    }
-}
-
-void read_name(char name[])
-{
-    name[0] = '\0';
-    printf("Enter name: ");
-    scanf(" %49[^\n]", name);
-    clear_buffer();
+    c = getchar();
+    while (c != '\n' && c != EOF)
+        c = getchar();
 }
 
 int main()
 {
-    char choice;
+    sll *head = NULL;
     char ch;
 
-    load_records();
+    read_file(&head);
 
     while (1)
     {
@@ -83,78 +30,54 @@ int main()
         printf("r/R : Reverse the list\n");
         printf("Enter your choice: ");
 
-        choice = read_choice();
+        if (scanf(" %c", &ch) != 1)
+        {
+            free_all(&head);
+            break;
+        }
+        clear_buffer();
 
-        switch (choice)
+        switch (ch)
         {
             case 'a':
             case 'A':
-                add_record();
+                stud_add(&head);
                 break;
-
             case 'd':
             case 'D':
-                delete_record();
+                stud_del(&head);
                 break;
-
             case 's':
             case 'S':
-                show_list();
+                stud_show(head);
                 break;
-
             case 'm':
             case 'M':
-                modify_record();
+                stud_mod(head);
                 break;
-
             case 'v':
             case 'V':
-                save_records();
+                stud_save(head);
                 break;
-
             case 'e':
             case 'E':
-                printf("\nS/s : Save and exit\n");
-                printf("E/e : Exit without saving\n");
-                printf("Enter your choice: ");
-                ch = read_choice();
-
-                if (ch == 's' || ch == 'S')
-                {
-                    if (save_records() == 1)
-                    {
-                        free_list();
-                        return 0;
-                    }
-                }
-                else if (ch == 'e' || ch == 'E')
-                {
-                    free_list();
-                    return 0;
-                }
-                else
-                {
-                    printf("Invalid choice\n");
-                }
+                stud_exit(&head);
                 break;
-
             case 't':
             case 'T':
-                sort_list();
+                stud_sort(&head);
                 break;
-
             case 'l':
             case 'L':
-                delete_all();
+                stud_deleteall(&head);
                 break;
-
             case 'r':
             case 'R':
-                reverse_list();
+                stud_reverse(&head);
                 break;
-
             default:
                 printf("Invalid choice\n");
         }
     }
+    return 0;
 }

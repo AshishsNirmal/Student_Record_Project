@@ -1,9 +1,8 @@
 #include "student.h"
 
-int save_records(void)
+int stud_save(sll *ptr)
 {
     FILE *fp;
-    struct student *temp = head;
 
     fp = fopen("student.dat", "w");
     if (fp == NULL)
@@ -12,10 +11,10 @@ int save_records(void)
         return 0;
     }
 
-    while (temp != NULL)
+    while (ptr)
     {
-        fprintf(fp, "%d %.2f %s\n", temp->rollno, temp->percentage, temp->name);
-        temp = temp->next;
+        fprintf(fp, "%d %s %.2f\n", ptr->rollno, ptr->name, ptr->percentage);
+        ptr = ptr->next;
     }
 
     fclose(fp);
@@ -23,32 +22,67 @@ int save_records(void)
     return 1;
 }
 
-void load_records(void)
+void read_file(sll **ptr)
 {
     FILE *fp;
-    struct student *newnode;
-    int roll;
-    float per;
-    char name[50];
+    sll *newnode;
+    sll *last = NULL;
 
     fp = fopen("student.dat", "r");
     if (fp == NULL)
         return;
 
-    while (fscanf(fp, "%d %f %49[^\n]", &roll, &per, name) == 3)
+    while (1)
     {
-        newnode = (struct student *)malloc(sizeof(struct student));
+        newnode = (sll *)malloc(sizeof(sll));
         if (newnode == NULL)
         {
-            printf("Memory not allocated\n");
+            printf("Memory allocation failed\n");
             break;
         }
 
-        newnode->rollno = roll;
-        newnode->percentage = per;
-        strcpy(newnode->name, name);
-        insert_end(newnode);
+        if (fscanf(fp, "%d %49s %f", &newnode->rollno, newnode->name, &newnode->percentage) != 3)
+        {
+            free(newnode);
+            break;
+        }
+
+        newnode->next = NULL;
+        if (last == NULL)
+            *ptr = newnode;
+        else
+            last->next = newnode;
+        last = newnode;
     }
 
     fclose(fp);
+}
+
+void stud_exit(sll **ptr)
+{
+    char choice;
+
+    printf("\nS/s : Save and exit\n");
+    printf("E/e : Exit without saving\n");
+    printf("Enter your choice: ");
+    scanf(" %c", &choice);
+    clear_buffer();
+
+    if (choice == 's' || choice == 'S')
+    {
+        if (stud_save(*ptr) == 1)
+        {
+            free_all(ptr);
+            exit(0);
+        }
+    }
+    else if (choice == 'e' || choice == 'E')
+    {
+        free_all(ptr);
+        exit(0);
+    }
+    else
+    {
+        printf("Invalid choice\n");
+    }
 }

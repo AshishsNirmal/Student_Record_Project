@@ -7,26 +7,24 @@ void print_heading(void)
     printf("------------------------------------------------------------\n");
 }
 
-void print_student(struct student *temp)
+void print_node(sll *temp)
 {
     printf("%-10d %-35s %.2f\n", temp->rollno, temp->name, temp->percentage);
 }
 
-void show_list(void)
+void stud_show(sll *ptr)
 {
-    struct student *temp = head;
-
-    if (head == NULL)
+    if (ptr == NULL)
     {
         printf("No student records available\n");
         return;
     }
 
     print_heading();
-    while (temp != NULL)
+    while (ptr)
     {
-        print_student(temp);
-        temp = temp->next;
+        print_node(ptr);
+        ptr = ptr->next;
     }
     printf("------------------------------------------------------------\n");
 }

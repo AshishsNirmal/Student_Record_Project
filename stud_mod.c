@@ -1,19 +1,17 @@
 #include "student.h"
 
-static void update_student(struct student *temp)
+static sll *find_node(sll *ptr, int roll)
 {
-    printf("\nCurrent details:\n");
-    print_heading();
-    print_student(temp);
-
-    printf("\nEnter new details\n");
-    read_name(temp->name);
-    temp->percentage = read_percentage();
-
-    printf("Record modified\n");
+    while (ptr)
+    {
+        if (ptr->rollno == roll)
+            return ptr;
+        ptr = ptr->next;
+    }
+    return NULL;
 }
 
-static int is_match(struct student *temp, char choice, char name[], float per)
+static int is_match(sll *temp, char choice, char name[], float per)
 {
     float diff;
 
@@ -24,16 +22,46 @@ static int is_match(struct student *temp, char choice, char name[], float per)
     return diff > -0.005 && diff < 0.005;
 }
 
-void modify_record(void)
+void modify_roll(sll *node)
 {
-    struct student *temp;
+    char name[50];
+    float per;
+
+    printf("\nCurrent details:\n");
+    print_heading();
+    print_node(node);
+
+    printf("\nEnter new name and percentage: ");
+    if (scanf(" %49s %f", name, &per) != 2)
+    {
+        printf("Invalid input\n");
+        clear_buffer();
+        return;
+    }
+    clear_buffer();
+
+    if (per < 0 || per > 100)
+    {
+        printf("Percentage must be between 0 and 100\n");
+        return;
+    }
+
+    strcpy(node->name, name);
+    node->percentage = per;
+    printf("Record modified\n");
+}
+
+void stud_mod(sll *ptr)
+{
+    sll *temp;
+    sll *last = NULL;
     char choice;
     char name[50] = "";
     float per = 0;
     int roll = 0;
     int found = 0;
 
-    if (head == NULL)
+    if (ptr == NULL)
     {
         printf("No student records available\n");
         return;
@@ -44,27 +72,42 @@ void modify_record(void)
     printf("N/n : Search by name\n");
     printf("P/p : Search by percentage\n");
     printf("Enter your choice: ");
-    choice = read_choice();
+    scanf(" %c", &choice);
+    clear_buffer();
 
     if (choice == 'r' || choice == 'R')
     {
         printf("Enter roll number: ");
-        roll = read_int();
+        if (scanf("%d", &roll) != 1)
+            roll = -1;
+        clear_buffer();
 
-        temp = find_roll(roll);
+        temp = find_node(ptr, roll);
         if (temp == NULL)
             printf("Record not found\n");
         else
-            update_student(temp);
+            modify_roll(temp);
         return;
     }
     else if (choice == 'n' || choice == 'N')
     {
-        read_name(name);
+        printf("Enter name: ");
+        if (scanf(" %49s", name) != 1)
+            return;
+        clear_buffer();
     }
     else if (choice == 'p' || choice == 'P')
     {
-        per = read_percentage();
+        printf("Enter percentage: ");
+        if (scanf("%f", &per) != 1)
+            per = -1;
+        clear_buffer();
+
+        if (per < 0 || per > 100)
+        {
+            printf("Percentage must be between 0 and 100\n");
+            return;
+        }
     }
     else
     {
@@ -72,16 +115,16 @@ void modify_record(void)
         return;
     }
 
-    temp = head;
-    while (temp != NULL)
+    temp = ptr;
+    while (temp)
     {
         if (is_match(temp, choice, name, per))
         {
             if (found == 0)
                 print_heading();
-            print_student(temp);
+            print_node(temp);
             found++;
-            roll = temp->rollno;
+            last = temp;
         }
         temp = temp->next;
     }
@@ -92,16 +135,20 @@ void modify_record(void)
         return;
     }
 
-    if (found > 1)
+    if (found == 1)
     {
-        printf("Enter roll number to modify: ");
-        roll = read_int();
+        modify_roll(last);
+        return;
     }
 
-    temp = find_roll(roll);
+    printf("Enter roll number to modify: ");
+    if (scanf("%d", &roll) != 1)
+        roll = -1;
+    clear_buffer();
 
+    temp = find_node(ptr, roll);
     if (temp == NULL || !is_match(temp, choice, name, per))
         printf("This roll number is not in the above list\n");
     else
-        update_student(temp);
+        modify_roll(temp);
 }

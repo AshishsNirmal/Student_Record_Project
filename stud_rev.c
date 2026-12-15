@@ -1,26 +1,26 @@
 #include "student.h"
 
-void reverse_list(void)
+void stud_reverse(sll **ptr)
 {
-    struct student *prev = NULL;
-    struct student *curr = head;
-    struct student *next;
+    sll *prev = NULL;
+    sll *curr = *ptr;
+    sll *next;
 
-    if (head == NULL)
+    if (*ptr == NULL)
     {
         printf("No student records available\n");
         return;
     }
 
-    while (curr != NULL)
+    while (curr)
     {
         next = curr->next;
         curr->next = prev;
         prev = curr;
         curr = next;
     }
-    head = prev;
+    *ptr = prev;
 
     printf("List reversed\n");
-    show_list();
+    stud_show(*ptr);
 }
